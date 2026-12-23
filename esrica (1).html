@@ -174,7 +174,7 @@ async function loadDirectory(){
   if(!results.hidden)showMatches();
 }
 // Only public Supabase configuration is allowed here. Pages injects it during build.
-const authConfig=/* PUBLIC_AUTH */ {};
+const authConfig=window.ESRICA_AUTH_CONFIG||/* PUBLIC_AUTH */ {};
 let mode='email', busy=false, attempt=0, nextSend=0, timer;
 const configured=!!(authConfig.url&&authConfig.key);
 function updateLogin(){
