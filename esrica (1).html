@@ -32,16 +32,16 @@
 <section id="welcome"><div class="hero"><div class="eyebrow"><span class="dot"></span> Daha iyi kampüsler, birlikte</div><h1>Sorunları paylaşın.<br><span class="gradient">Çözümleri birlikte üretin.</span></h1><p>Yatılı liseler ve üniversiteler için ortak bildirim ve çözüm alanı.</p></div>
 <div class="card entry">
 <h2 class="title"><label for="school" style="font:inherit;color:inherit">Okulunu bul</label></h2>
-<div class="field"><label for="country">Ülke</label><select id="country"><option value="TR" selected>Türkiye</option><option value="OTHER">Diğer ülkeler</option></select><div class="hint" id="countryHint">Türkiye okul dizini kullanılacak. Uluslararası katalog hazırlanıyor.</div></div>
 <div class="finder">
   <div class="lookup">
     <input id="school" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" aria-describedby="schoolHint" autocomplete="off" placeholder="Okul adı, il, ilçe veya kısaltma">
     <button type="button" id="clearSchool" aria-label="Okulu temizle" hidden>×</button>
     <div id="results" role="listbox" aria-label="Okullar" hidden></div>
   </div>
-  <select id="kind" aria-label="Okul türü"><option value="">Tüm türler</option><option value="l" selected>Yatılı lise</option><option value="u">Üniversite</option></select>
+  <select id="kind" aria-label="Okul türü"><option value="">Tüm türler</option><option value="l" selected>Lise</option><option value="u">Üniversite</option></select>
   <select id="city" aria-label="İl"><option value="">Tüm iller</option></select>
 </div>
+<div class="hint">Not: Lise kayıtlarının pansiyon durumu henüz okul bazında doğrulanmış değildir. Doğrulama tamamlanana kadar arama sonucu tek başına yatılılık kanıtı sayılmaz.</div>
 <div id="schoolHint" class="hint" aria-live="polite">Okul dizini yükleniyor…</div>
 
 
@@ -64,7 +64,7 @@
   </div>
   <div class="error" role="alert" id="loginError"></div>
 </form>
-<div class="notice"><b>Önemli:</b> E-posta kodu/bağlantısı için Supabase Auth yapılandırması gerekir. E-posta doğrulaması okul üyeliğini veya öğrenci statüsünü tek başına kanıtlamaz. Davet kodu ve okul yetkileri sunucuda ayrıca doğrulanmalıdır.</div>
+<div class="notice"><b>Önemli:</b> E-posta kodu göndermek için Supabase Auth ve özel SMTP sağlayıcısı yapılandırılmalıdır. E-posta doğrulaması okul üyeliğini veya öğrenci statüsünü tek başına kanıtlamaz. Davet kodu ve okul yetkileri sunucuda ayrıca doğrulanmalıdır.</div>
 </div><div class="footer">esrıca · Kampüslerin ortak çözüm platformu</div></section>
 <section id="workspace" class="hidden"><div class="app"><aside class="card sidebar"><div class="sidehead"><div class="schoolmark">e</div><div><strong id="sideSchool">Okul alanı</strong><small id="sideRole">Öğrenci alanı</small></div></div><nav id="nav"></nav><div class="sidefoot"><span class="metric" id="sessionLabel">Demo oturumu</span><button class="btn secondary small" onclick="logout()">Çıkış</button></div></aside><main class="main"><div class="pagehead"><div><h2 id="pageTitle">Genel bakış</h2><p id="pageDesc">Kampüs çözüm alanına hoş geldin.</p></div><span class="tag" id="roleChip">ÖĞRENCİ</span></div><div id="pageContent"></div><div class="footer">esrıca · Bu sürüm yerel prototiptir; gerçek hizmet değildir.</div></main></div></section></div><div id="toast" class="toast hidden"></div>
 <script>
@@ -95,7 +95,6 @@ function closeResults(){
 function showMatches(){
   const words=normalize(searchBox.value).split(' ').filter(Boolean);
   const city=el('city').value, kind=el('kind').value;
-  if(el('country').value!=='TR'){matches=[];results.innerHTML='<div class="emptyResult">Bu ülke için okul kataloğu henüz eklenmedi.</div>';results.hidden=false;searchBox.setAttribute('aria-expanded','true');el('schoolHint').textContent='Uluslararası okul kataloğu henüz hazırlanıyor.';return;}
   matches=directory.filter(s=>(!city||city===s.city)&&(!kind||kind===s.kind)&&words.every(w=>s.key.includes(w)));
   if(!city&&!kind) matches=matches.concat(demos.filter(s=>words.every(w=>s.key.includes(w))));
   if(words.length) matches.sort((a,b)=>Number(b.key.startsWith(words[0]))-Number(a.key.startsWith(words[0])));
@@ -154,7 +153,6 @@ searchBox.onkeydown=e=>{
   searchBox.setAttribute('aria-activedescendant',item.id);
   item.scrollIntoView({block:'nearest'});
 };
-el('country').onchange=()=>{searchBox.value='';clearSelection();el('city').disabled=el('country').value!=='TR';el('kind').disabled=el('country').value!=='TR';el('countryHint').textContent=el('country').value==='TR'?'Türkiye okul dizini kullanılacak.':'Uluslararası okul kataloğu henüz eklenmedi.';showMatches()};
 for(const id of ['city','kind','clearSchool']){
   const reset=()=>{searchBox.value='';clearSelection();searchBox.focus();if(results.hidden)showMatches()};
   el(id)[id==='clearSchool'?'onclick':'onchange']=reset;
@@ -186,7 +184,7 @@ function updateLogin(){
   el('byInvite').setAttribute('aria-pressed',String(mode==='invite'));
   el('byEmail').setAttribute('aria-pressed',String(mode!=='invite'));
   el('mailActions').hidden=mode!=='otp';
-  el('mailStatus').textContent=mode==='invite'?'':!configured?'E-posta doğrulaması henüz etkin değil. Demo için davet kodunu kullanabilirsin.':mode==='otp'?el('email').value.trim()+' adresine gönderilen kodu gir.':'Adresine tek kullanımlık bir kod göndereceğiz.';
+  el('mailStatus').textContent=mode==='invite'?'':!configured?'E-posta gönderimi henüz yapılandırılmadı. Supabase bağlantısı ve SMTP kurulumu gerekli.':mode==='otp'?el('email').value.trim()+' adresine gönderilen kodu gir.':'Adresine tek kullanımlık bir kod göndereceğiz.';
   el('resend').disabled=busy||remaining>0;
   el('resend').textContent=remaining?'Tekrar gönder ('+remaining+' sn)':'Tekrar gönder';
   el('submitLogin').disabled=busy||(mode!=='invite'&&!configured)||(mode==='email'&&remaining>0);
@@ -280,7 +278,6 @@ function enterWorkspace(verified){
 }
 loadDirectory();
 el('kind').value='l';
-el('country').value='TR';
 updateLogin();
 function roleName(){return {student:'Öğrenci',teacher:'Öğretmen / Personel',parent:'Veli',admin:'Okul yönetimi'}[role]}
 function logout(){document.getElementById('workspace').classList.add('hidden');document.getElementById('welcome').classList.remove('hidden');document.getElementById('invite').value='';chooseRole('student');searchBox.value='';clearSelection();closeResults()}
