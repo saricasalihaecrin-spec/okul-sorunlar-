@@ -8,7 +8,11 @@
 @media(max-width:850px){.roles{grid-template-columns:repeat(2,1fr)}.app{grid-template-columns:1fr}.sidebar{position:static}.sidebar nav{display:flex;overflow:auto;gap:4px}.navbtn{white-space:nowrap;width:auto}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.wrap{padding:16px 12px 35px}.top{margin-bottom:30px}.topnote{display:none}.entry{padding:18px}.roles{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.pagehead{align-items:center}.stats{gap:8px}.stat{padding:11px}.stat strong{font-size:22px}}
 
 .top{margin-bottom:24px}.hero{margin-bottom:22px}.hero h1{font-size:clamp(30px,4vw,46px);margin:10px 0}.hero p{font-size:14px}.entry{max-width:880px;padding:24px}
-.finder{display:grid;grid-template-columns:minmax(0,1fr) 155px 155px;gap:10px}
+.finder{display:grid;grid-template-columns:175px 155px minmax(0,1fr);gap:10px}
+.finder>*{min-width:0}.finder :is(select,input){height:50px;text-overflow:ellipsis}
+.finder :disabled{opacity:.65;cursor:not-allowed}
+#schoolHint{min-height:1lh}
+@media(max-width:730px){#schoolHint{min-height:2lh}}
 .lookup{position:relative;min-width:0}.lookup input{padding-right:36px;text-overflow:ellipsis}
 #clearSchool{position:absolute;right:6px;top:4px;background:transparent;border:0;color:var(--muted);font-size:22px;width:34px;height:40px}
 #results{position:absolute;top:calc(100% + 5px);width:100%;z-index:5;max-height:305px;overflow:auto;background:#131e33;border:1px solid #48587b;border-radius:12px;box-shadow:var(--shadow)}
@@ -25,21 +29,30 @@
 #otp{letter-spacing:3px}.textBtn{border:0;background:none;color:#bbb3ff;padding:4px;font-size:13px}
 .entry button:disabled{opacity:.55;cursor:default}.entry [hidden]{display:none!important}
 #sideSchool{overflow-wrap:anywhere}.sidehead>div{min-width:0}
-@media(max-width:730px){.finder{grid-template-columns:1fr 1fr}.lookup{grid-column:1/-1}.entry{padding:16px}.finder select{min-width:0}.entry input,.entry select{font-size:16px}.top{margin-bottom:14px}.hero{margin-bottom:16px}.role strong{font-size:13px}.role small{display:none}.entry .roles{gap:6px}.entry .role .ico{font-size:17px;margin:0}.credentials{flex-direction:column}.credentials .btn{width:100%}.entry .role{padding:9px}.hero h1{letter-spacing:-1px}}
+@media(max-width:730px){.finder{grid-template-columns:1fr 1fr}.schoolField{grid-column:1/-1}.entry{padding:16px}.finder select{min-width:0}.entry input,.entry select{font-size:16px}.top{margin-bottom:14px}.hero{margin-bottom:16px}.role strong{font-size:13px}.role small{display:none}.entry .roles{gap:6px}.entry .role .ico{font-size:17px;margin:0}.credentials{flex-direction:column}.credentials .btn{width:100%}.entry .role{padding:9px}.hero h1{letter-spacing:-1px}}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand"><div class="logo">e</div><span>esrıca</span></div><div class="topnote">● Kampüsler için ortak çözüm alanı</div></header>
 <section id="welcome"><div class="hero"><div class="eyebrow"><span class="dot"></span> Daha iyi kampüsler, birlikte</div><h1>Sorunları paylaşın.<br><span class="gradient">Çözümleri birlikte üretin.</span></h1><p>Yatılı liseler ve üniversiteler için ortak bildirim ve çözüm alanı.</p></div>
 <div class="card entry">
-<h2 class="title"><label for="school" style="font:inherit;color:inherit">Okulunu bul</label></h2>
+<h2 class="title">Okulunu bul</h2>
 <div class="finder">
-  <div class="lookup">
-    <input id="school" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" aria-describedby="schoolHint" autocomplete="off" placeholder="Okul adı, il, ilçe veya kısaltma">
-    <button type="button" id="clearSchool" aria-label="Okulu temizle" hidden>×</button>
-    <div id="results" role="listbox" aria-label="Okullar" hidden></div>
+  <div>
+    <label for="city">İl</label>
+    <select id="city" autocomplete="off" disabled><option value="">İl seç</option></select>
   </div>
-  <select id="kind" aria-label="Okul türü"><option value="">Tüm türler</option><option value="l">Lise</option><option value="u">Üniversite</option></select>
-  <select id="city" aria-label="İl"><option value="">Tüm iller</option></select>
+  <div>
+    <label for="kind">Okul türü</label>
+    <select id="kind" autocomplete="off" disabled><option value="">Tüm türler</option><option value="l">Lise</option><option value="u">Üniversite</option></select>
+  </div>
+  <div class="schoolField">
+    <label for="school">Okul</label>
+    <div class="lookup">
+      <input id="school" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" aria-describedby="schoolHint" autocomplete="off" placeholder="Önce il seç" disabled>
+      <button type="button" id="clearSchool" aria-label="Okulu temizle" hidden>×</button>
+      <div id="results" role="listbox" aria-label="Okullar" hidden></div>
+    </div>
+  </div>
 </div>
 <div id="schoolHint" class="hint" aria-live="polite">Okul dizini yükleniyor…</div>
 
@@ -73,7 +86,7 @@ function load(){try{const x=JSON.parse(localStorage.getItem(STORE)||'{}');report
 function save(){localStorage.setItem(STORE,JSON.stringify({reports,categories,announcements}))}
 function chooseRole(r){role=r;document.querySelectorAll('.role').forEach(b=>b.classList.toggle('active',b.dataset.role===r))}
 const el=id=>document.getElementById(id);
-const searchBox=el('school'), results=el('results');
+const cityBox=el('city'), kindBox=el('kind'), searchBox=el('school'), results=el('results');
 const normalize=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const aliases={u1084:'metu odtu',u1055:'itu',u1022:'boun'};
 function institution([city,district,name,id]){
@@ -84,7 +97,13 @@ function institution([city,district,name,id]){
   return {city,name,id,kind,label,key:normalize([name,label,initials,aliases[id]||'',id].join(' '))};
 }
 const demos=[['','','Atatürk Kampüsü','ataturk-kampusu'],['','','Örnek Üniversitesi','ornek-universite'],['','','Teknoloji Kampüsü','teknoloji-kampusu']].map(institution);
-let directory=[], selected=null, matches=[], cursor=-1, hint='Okul dizini yükleniyor…';
+let directory=[], selected=null, matches=[], cursor=-1;
+function schoolHint(){
+  if(!directory.length) return 'Liste yüklenemedi. Demo okullarını deneyebilirsin.';
+  if(!cityBox.value) return 'Önce ilini seç, ardından okulunu bul.';
+  if(cityBox.value==='demo') return 'Bir demo okulu seç.';
+  return 'Okulunu listeden seç veya adını yaz.';
+}
 function closeResults(){
   results.hidden=true;
   searchBox.setAttribute('aria-expanded','false');
@@ -92,10 +111,13 @@ function closeResults(){
   cursor=-1;
 }
 function showMatches(){
+  const city=cityBox.value, kind=kindBox.value;
+  if(!city) return;
   const words=normalize(searchBox.value).split(' ').filter(Boolean);
-  const city=el('city').value, kind=el('kind').value;
-  matches=directory.filter(s=>(!city||city===s.city)&&(!kind||kind===s.kind)&&words.every(w=>s.key.includes(w)));
-  if(!city&&!kind) matches=matches.concat(demos.filter(s=>words.every(w=>s.key.includes(w))));
+  const demo=city==='demo';
+  matches=(demo?demos:directory).filter(s=>
+    (demo||s.city===city)&&(!kind||kind===s.kind)&&words.every(w=>s.key.includes(w))
+  );
   if(words.length) matches.sort((a,b)=>Number(b.key.startsWith(words[0]))-Number(a.key.startsWith(words[0])));
   cursor=-1;
   searchBox.removeAttribute('aria-activedescendant');
@@ -104,7 +126,7 @@ function showMatches(){
   results.scrollTop=0;
   results.hidden=false;
   searchBox.setAttribute('aria-expanded','true');
-  el('schoolHint').textContent=matches.length+' sonuç · '+hint;
+  el('schoolHint').textContent=matches.length+' sonuç';
 }
 function appendResults(){
   const offset=results.children.length;
@@ -124,14 +146,14 @@ function selectSchool(s){
   selected=s;
   searchBox.value=s.name;
   el('clearSchool').hidden=false;
-  el('schoolHint').textContent=s.label+(s.kind==='l'?' · Pansiyon durumunu okuldan teyit et.':'');
+  el('schoolHint').textContent=s.label+(s.kind==='l'?' · Pansiyonu okuldan teyit et.':'');
   el('loginError').textContent='';
   closeResults();
 }
 function clearSelection(){
   selected=null;
   el('clearSchool').hidden=!searchBox.value;
-  el('schoolHint').textContent=hint;
+  el('schoolHint').textContent=schoolHint();
   if(mode==='otp'||busy) resetLogin('email');
 }
 searchBox.oninput=()=>{clearSelection();showMatches()};
@@ -152,10 +174,27 @@ searchBox.onkeydown=e=>{
   searchBox.setAttribute('aria-activedescendant',item.id);
   item.scrollIntoView({block:'nearest'});
 };
-for(const id of ['city','kind','clearSchool']){
-  const reset=()=>{searchBox.value='';clearSelection();searchBox.focus();if(results.hidden)showMatches()};
-  el(id)[id==='clearSchool'?'onclick':'onchange']=reset;
+function resetSchool(){
+  closeResults();
+  matches=[];
+  results.replaceChildren();
+  searchBox.value='';
+  searchBox.disabled=!cityBox.value;
+  searchBox.placeholder=searchBox.disabled?'Önce il seç':'Okul adı, ilçe veya kısaltma';
+  kindBox.disabled=searchBox.disabled||cityBox.value==='demo';
+  clearSelection();
 }
+function resetCity(){
+  kindBox.value='';
+  resetSchool();
+};
+cityBox.onchange=resetCity;
+kindBox.onchange=resetSchool;
+el('clearSchool').onclick=()=>{
+  resetSchool();
+  searchBox.focus();
+  if(results.hidden)showMatches();
+};
 document.addEventListener('click',e=>{if(!e.target.closest('.finder')) closeResults()});
 document.addEventListener('focusin',e=>{if(!e.target.closest('.lookup')) closeResults()});
 async function loadDirectory(){
@@ -164,11 +203,15 @@ async function loadDirectory(){
     if(!response.ok)throw Error();
     directory=(await response.json()).map(institution);
     const cities=[...new Set(directory.map(s=>s.city))].sort((a,b)=>a.localeCompare(b,'tr'));
-    for(const city of cities) el('city').add(new Option(city,city));
-    hint=cities.length+' il · '+directory.length.toLocaleString('tr-TR')+' kurum · Lise listesinde pansiyon bilgisi bulunmuyor.';
-  }catch{hint='Okul listesi yüklenemedi. Sayfayı yenile veya demo okullarını dene.'}
-  if(!selected)el('schoolHint').textContent=hint;
-  if(!results.hidden)showMatches();
+    for(const city of cities) cityBox.add(new Option(city,city));
+  }catch{directory=[]}
+  const demoGroup=document.createElement('optgroup');
+  demoGroup.label='Demo';
+  demoGroup.append(new Option('Demo okulları','demo'));
+  cityBox.append(demoGroup);
+  cityBox.disabled=false;
+  if(!directory.length)cityBox.value='demo';
+  resetSchool();
 }
 // Only public Supabase configuration is allowed here. Pages injects it during build.
 const authConfig=/* PUBLIC_AUTH */ {};
@@ -249,8 +292,8 @@ el('loginForm').onsubmit=e=>{
   e.preventDefault();
   if(busy)return;
   if(!selected){
-    el('loginError').textContent='Arama sonuçlarından okulunu seç.';
-    searchBox.focus();
+    (cityBox.value?searchBox:cityBox).focus();
+    el('schoolHint').textContent=cityBox.value?'Arama sonuçlarından okulunu seç.':'Önce ilini seç.';
     return;
   }
   if(mode!=='invite')return requestCode(mode==='otp');
@@ -277,7 +320,7 @@ function enterWorkspace(verified){
 loadDirectory();
 updateLogin();
 function roleName(){return {student:'Öğrenci',teacher:'Öğretmen / Personel',parent:'Veli',admin:'Okul yönetimi'}[role]}
-function logout(){document.getElementById('workspace').classList.add('hidden');document.getElementById('welcome').classList.remove('hidden');document.getElementById('invite').value='';chooseRole('student');searchBox.value='';clearSelection();closeResults()}
+function logout(){document.getElementById('workspace').classList.add('hidden');document.getElementById('welcome').classList.remove('hidden');document.getElementById('invite').value='';chooseRole('student');cityBox.value=directory.length?'':'demo';resetCity()}
 function buildNav(){let items=role==='student'?[['home','⌂ Genel bakış'],['new','＋ Anonim bildirim'],['track','◎ Bildirim takibi'],['announcements','▤ Duyurular']]:role==='admin'?[['home','⌂ Genel bakış'],['reports','▤ Bildirim yönetimi'],['categories','☷ Kategoriler'],['staff','♙ Personel görevleri'],['announcements','▤ Duyurular'],['analytics','▥ Raporlar']]:role==='teacher'?[['home','⌂ Genel bakış'],['staff','✓ Görevlerim'],['announcements','▤ Duyurular']]:[['home','⌂ Genel bakış'],['announcements','▤ Duyurular']];document.getElementById('nav').innerHTML=items.map(i=>`<button class="navbtn" id="nav-${i[0]}" onclick="go('${i[0]}')">${i[1]}</button>`).join('')}
 function go(p){page=p;document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.id==='nav-'+p));const titles={home:'Genel bakış',new:'Anonim bildirim oluştur',track:'Bildirim takibi',announcements:'Duyurular',reports:'Bildirim yönetimi',categories:'Kategori yönetimi',staff:role==='teacher'?'Görevlerim':'Personel görevleri',analytics:'Raporlar'};document.getElementById('pageTitle').textContent=titles[p]||'esrıca';document.getElementById('pageDesc').textContent=role==='admin'?'Kampüs bildirimlerini ve çözüm süreçlerini yönetin.':role==='student'?'Kampüs yaşamını birlikte iyileştirelim.':'Kampüs alanındaki güncel bilgileri takip edin.';renderPage()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
