@@ -32,7 +32,7 @@ jobs:
           key = os.environ['PUBLIC_KEY'].strip()
           config = {}
           if url or key:
-              if not re.fullmatch(r'https://[a-z0-9-]+\\.supabase\\.co', url) or not re.fullmatch(r'sb_publishable_[A-Za-z0-9_-]+', key):
+              if not re.fullmatch(r'https://[a-z0-9-]+\.supabase\.co', url) or not re.fullmatch(r'sb_publishable_[A-Za-z0-9_-]+', key):
                   raise ValueError('Check SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in Actions variables')
               config = {'url': url, 'key': key}
 
