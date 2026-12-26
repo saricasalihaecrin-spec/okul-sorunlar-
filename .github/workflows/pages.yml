@@ -21,8 +21,8 @@ jobs:
           persist-credentials: false
       - name: Prepare school directory and email login
         env:
-          AUTH_URL: ${{ vars.SUPABASE_URL }}
-          PUBLIC_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          AUTH_URL: https://ffbxcaxjnymuxlbdabez.supabase.co
+          PUBLIC_KEY: sb_publishable_FJrmLuXnB-mtLHCn5TNpdg_qsMXpw00
         shell: python
         run: |
           import json, os, re, shutil
@@ -32,7 +32,7 @@ jobs:
           key = os.environ['PUBLIC_KEY'].strip()
           config = {}
           if url or key:
-              if not re.fullmatch(r'https://[a-z0-9-]+\.supabase\.co', url) or not re.fullmatch(r'sb_publishable_[A-Za-z0-9_-]+', key):
+              if not re.fullmatch(r'https://[a-z0-9-]+\\.supabase\\.co', url) or not re.fullmatch(r'sb_publishable_[A-Za-z0-9_-]+', key):
                   raise ValueError('Check SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in Actions variables')
               config = {'url': url, 'key': key}
 
@@ -48,7 +48,7 @@ jobs:
           for name in ('index.html', source.name):
               (output / name).write_text(html.replace(marker, json.dumps(config)))
           for name in ('schools.json', 'GIRIS.md'):
-              shutil.copy(name, output)
+              shutil.copy(name, output / name)
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
