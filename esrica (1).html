@@ -142,7 +142,7 @@ function clearSelection(){
   selected=null;
   el('clearSchool').hidden=!searchBox.value;
   el('schoolHint').textContent=schoolHint();
-  if(mode==='otp'||busy) resetLogin('email');
+  
 }
 searchBox.oninput=()=>{clearSelection();showMatches()};
 searchBox.onfocus=()=>{if(selected) searchBox.select();else showMatches()};
